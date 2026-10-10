@@ -10,7 +10,9 @@
 #   * a 45 s fastcgi_read_timeout, because an uncached analysis may run up to max_execution_time (20 s)
 #   * nginx-side rate/connection limits, so a single client cannot occupy the whole PHP-FPM pool
 #
-# Before saving, check the two marked lines: the PHP-FPM socket version and the site path.
+# Before saving, check the marked lines: the site path and the PHP-FPM socket. Both depend on the system user
+# the site runs as in Ploi: /home/<user>/<domain> and /run/php/php<version>-fpm-<user>.sock (the default user
+# "ploi" has no suffix: php<version>-fpm.sock). If either is wrong, "/" answers 403 and "/api/" "File not found."
 
 # Every uncached analysis holds a PHP-FPM worker. These limits are http-wide, so the zone names must stay
 # unique across all sites on this server. The app's own limits still apply on top: rate limits per IP and
@@ -26,8 +28,9 @@ server {
     listen 80;
     listen [::]:80;
 
-    # CHECK: the site path Ploi created, plus "/docs" as the document root.
-    set $app /home/ploi/swa.kreativ-anders.dev;
+    # CHECK: the site path Ploi created (/home/<system user>/<domain>). Keep "root $app/docs": the repository
+    # root as document root would serve index.php, src/ and var/ as plain files.
+    set $app /home/kreativ-anders/swa.kreativ-anders.dev;
     root $app/docs;
 
     server_name swa.kreativ-anders.dev;
@@ -73,9 +76,9 @@ server {
         fastcgi_param HTTP_PROXY ""; # httpoxy
         fastcgi_hide_header X-Powered-By;
 
-        # CHECK: must match the PHP version selected for this site in Ploi (the app needs 8.2+).
+        # CHECK: must match the PHP version (the app needs 8.2+) and the system user of this site in Ploi.
         # "ls /run/php/" lists the sockets available on the server.
-        fastcgi_pass unix:/run/php/php8.5-fpm.sock;
+        fastcgi_pass unix:/run/php/php8.5-fpm-kreativ-anders.sock;
         fastcgi_buffers 32 32k;
 
         limit_req zone=swa_requests burst=20 nodelay;
