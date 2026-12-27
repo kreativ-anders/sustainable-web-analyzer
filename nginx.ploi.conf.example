@@ -19,6 +19,13 @@
 # per analyzed site, plus max_concurrent_analyses (6) – keep that one below this site's PHP-FPM pool size,
 # so a burst is answered with 503 instead of using up every worker.
 limit_req_zone $binary_remote_addr zone=swa_requests:10m rate=30r/m;
+
+# Content Security Policy. Everything comes from this site; the landing page runs no script (JSON-LD is not executed).
+map $uri $swa_csp {
+    default "default-src 'self'; script-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
+    ~^/api\.html$ "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
+    ~^/api/?$ "";
+}
 limit_conn_zone $binary_remote_addr zone=swa_connections:10m;
 
 # Ploi Webserver Configuration, do not remove!
@@ -51,6 +58,9 @@ server {
     add_header X-Content-Type-Options "nosniff" always;
     add_header Referrer-Policy "no-referrer" always;
     add_header Strict-Transport-Security "max-age=31536000" always;
+    add_header Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()" always;
+    add_header Cross-Origin-Opener-Policy "same-origin" always;
+    add_header Content-Security-Policy $swa_csp always;
 
     charset utf-8;
     server_tokens off;

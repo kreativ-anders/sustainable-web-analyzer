@@ -7,7 +7,7 @@
   <meta name="description" content="OpenAPI reference of the Sustainable Web Analyzer: request parameters and the JSON response with weight, hosts, cookies and CO2 per visit.">
   <link rel="canonical" href="https://swa.kreativ-anders.dev/api.html">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌱</text></svg>">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.33.0/swagger-ui.css" integrity="sha384-Ov4/wv3j2bmct8cDc5X4ngJZohVPzEmc6uDPH8WeljUxO5vtoykvMEfbu9Vh6RaW" crossorigin="anonymous">
+  <link rel="stylesheet" href="swagger-ui/swagger-ui.css">
   <style>
     body { margin: 0; background: #fff; color: #3b4151; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
     /* Same width and gutter as Swagger UI's .wrapper */
@@ -18,6 +18,12 @@
     .intro p { margin: 0; max-width: 760px; line-height: 1.6; }
     footer { padding-block: 24px; border-top: 1px solid #e5e5e5; font-size: 0.92rem; }
     a { color: #2f6f4e; }
+    /* Swagger UI's own colors miss the 4.5:1 contrast of WCAG AA */
+    #swagger-ui .info .title small { background: #5b6270; }
+    #swagger-ui .info .title small.version-stamp { background: #4a6b00; }
+    #swagger-ui .opblock.opblock-get .opblock-summary-method { background: #1a66b3; }
+    #swagger-ui .json-schema-2020-12-expand-deep-button { color: #55585e; }
+    #swagger-ui .json-schema-2020-12__constraint--string { background-color: #8a5a00; }
   </style>
 </head>
 <body>
@@ -26,40 +32,13 @@
     <h1>Sustainable Web Analyzer API</h1>
     <p>The API reference of the Sustainable Web Analyzer. One request, <code>GET /api/?url=…</code>, analyzes a web page and returns JSON: page weight, file types, semantic HTML, green hosting, server locations, cookies and CO2 per visit with a grade from A+ to F. Below are every request parameter and the full response schema, generated from the <a href="openapi.json">OpenAPI spec</a>. Use <em>Try it out</em> to run a real analysis from this page — it counts against the same budget as any other caller, ten checks a day.</p>
   </header>
-  <main id="swagger-ui">
+  <div id="swagger-ui">
     <noscript><p>The interactive API reference needs JavaScript. Read the <a href="openapi.json">OpenAPI spec</a> directly.</p></noscript>
-  </main>
+  </div>
   <footer>
-    <a href="./">How the analysis works</a> · <a href="https://kreativ-anders.de/web-analyse">Try it at kreativ-anders.de</a> · Made by <a href="https://kreativ-anders.de">kreativ-anders</a>
+    <a href="./">How the analysis works</a> · <a href="https://kreativ-anders.de/web-analyse">Try it at kreativ-anders.de</a> · Made by <a href="https://kreativ-anders.de">kreativ-anders</a> · <a href="https://kreativ-anders.de/impressum" hreflang="de">Imprint</a> · <a href="https://kreativ-anders.de/datenschutz" hreflang="de">Privacy policy</a>
   </footer>
-  <script src="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.33.0/swagger-ui-bundle.js" integrity="sha384-YDALVcy8kj8yltLBVi1vBiBAUqdxvus673gM8XKwiy6aDUJFXivF/KCufekjYbVf" crossorigin="anonymous"></script>
-  <script>
-    // Swagger UI resolves $refs against the page URL, which fails for file:// – inline them first.
-    const dereference = (node, root) => {
-      if (Array.isArray(node)) return node.map((item) => dereference(item, root));
-      if (node === null || typeof node !== 'object') return node;
-      if (typeof node.$ref === 'string' && node.$ref.startsWith('#/')) {
-        const { $ref, ...siblings } = node;
-        const target = $ref.slice(2).split('/').reduce((parent, key) => parent[key], root);
-        return { ...dereference(target, root), ...siblings };
-      }
-      return Object.fromEntries(Object.entries(node).map(([key, value]) => [key, dereference(value, root)]));
-    };
-
-    // No explicit Cache-Control on the spec: revalidate so doc updates show up immediately.
-    fetch('openapi.json', { cache: 'no-cache' })
-      .then((response) => response.json())
-      .then((spec) => SwaggerUIBundle({
-        spec: dereference(spec, spec),
-        dom_id: '#swagger-ui',
-        supportedSubmitMethods: ['get'], // "Try it out" runs a real analysis against the public budget
-        defaultModelRendering: 'model',
-        defaultModelExpandDepth: 3,
-        defaultModelsExpandDepth: 3,
-      }))
-      .catch((error) => {
-        document.getElementById('swagger-ui').textContent = 'Could not load openapi.json: ' + error.message;
-      });
-  </script>
+  <script src="swagger-ui/swagger-ui-bundle.js"></script>
+  <script src="api.js"></script>
 </body>
 </html>
